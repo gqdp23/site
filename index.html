@@ -39,6 +39,7 @@
             color: #f5f5f7;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             overflow-x: hidden;
+            overflow-x: clip;
             -webkit-font-smoothing: antialiased;
         }
 
@@ -198,26 +199,46 @@
                 transparent 40px
             );
         }
-        /* The portrait travels between the portfolio heading and the REC light. */
-        #portfolio.reveal { transform: none; }
-        #portraitSlot {
+        /* The browser scrolls the portrait with the heading and pins it at the header. */
+        #portfolio { --portrait-size: clamp(90px, 26vw, 118px); }
+        #portraitSlot, #portraitTrack {
+            width: var(--portrait-size);
+            height: var(--portrait-size);
             flex: none;
-            width: clamp(90px, 26vw, 118px);
-            aspect-ratio: 1;
+        }
+        #portraitTrack {
+            position: sticky;
+            top: var(--pin-top, 58px);
+            margin-bottom: calc(-1 * var(--portrait-size));
+            z-index: 51;
+            pointer-events: none;
         }
         #portfolioPortrait {
-            position: fixed;
-            inset: 0 auto auto 0;
-            z-index: 51;
-            width: 180px;
-            height: 180px;
-            pointer-events: none;
+            width: 100%;
+            height: 100%;
             overflow: hidden;
             background: #171717;
             border: 1px solid #ffffff47;
             box-shadow: 0 12px 36px #0006;
+            border-radius: 10%;
+            transform: translateX(-130%) rotate(-18deg);
             opacity: 0;
-            transform-origin: center;
+            transition: transform .42s cubic-bezier(.2,.8,.25,1), opacity .24s, border-radius .24s;
+        }
+        #portraitTrack[data-state="heading"] #portfolioPortrait {
+            transform: rotate(-4deg);
+            opacity: 1;
+        }
+        #portraitTrack[data-state="header"] #portfolioPortrait,
+        #portraitTrack[data-state="exit"] #portfolioPortrait {
+            transform: translate(var(--header-x), -72%) scale(var(--header-scale));
+            border-radius: 50%;
+            opacity: 1;
+            transition-duration: .23s;
+        }
+        #portraitTrack[data-state="exit"] #portfolioPortrait {
+            transform: translate(calc(var(--header-x) - 90px), calc(-72% - 80px)) rotate(-14deg) scale(var(--header-scale));
+            opacity: 0;
         }
         #portfolioPortrait img {
             width: 100%;
@@ -225,17 +246,22 @@
             object-fit: cover;
             object-position: center top;
             transform-origin: center top;
+            transition: transform .23s;
         }
-        #brandName { transform: translateX(calc(21px * var(--dock, 0))); }
-        #recLight { opacity: calc(1 - var(--dock, 0)); }
+        #portraitTrack:is([data-state="header"], [data-state="exit"]) img { transform: scale(1.55); }
+        #brandName { transition: transform .2s; }
+        #recLight { transition: opacity .2s; }
+        .has-portrait #brandName { transform: translateX(21px); }
+        .has-portrait #recLight { opacity: 0; }
         @media (max-width: 359px) {
             #brandName > span { display: none; }
         }
         @media (prefers-reduced-motion: reduce) {
-            #portfolioPortrait { z-index: 49; }
+            #portraitTrack { position: relative; top: auto; z-index: 1; }
+            #portfolioPortrait, #portfolioPortrait img, #brandName, #recLight { transition: none; }
         }
         @media (min-width: 640px) {
-            #portraitSlot { width: clamp(104px, 13vw, 168px); }
+            #portfolio { --portrait-size: clamp(104px, 13vw, 168px); }
         }
         /* Street · 00:17:06 at 25 fps */
         #compareContainer {
@@ -374,9 +400,6 @@
         <span class="text-[8px] font-mono text-white/35 tracking-widest pr-0.5">OUT</span>
     </div>
 
-    <div id="portfolioPortrait" aria-hidden="true">
-        <img src="./sham-mardanov.jpg" alt="" width="853" height="894" decoding="async">
-    </div>
     <header class="fixed top-3 sm:top-4 inset-x-0 z-50 px-3 sm:px-8 pointer-events-none">
         <div class="max-w-7xl mx-auto flex flex-col items-center gap-2">
             <div class="w-full glass-pill rounded-full px-3.5 py-2 sm:px-6 sm:py-3 grid grid-cols-2 lg:grid-cols-3 items-center pointer-events-auto shadow-2xl">
@@ -491,7 +514,12 @@
         </div>
     </section>
 
-    <section id="portfolio" class="relative z-10 pt-20 pb-16 sm:py-32 px-4 sm:px-8 max-w-7xl mx-auto reveal">
+    <section id="portfolio" class="relative pt-20 pb-16 sm:py-32 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div id="portraitTrack" aria-hidden="true">
+            <div id="portfolioPortrait">
+                <img src="./sham-mardanov.jpg" alt="" width="853" height="894" decoding="async">
+            </div>
+        </div>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5 mb-8 sm:mb-12">
             <div class="flex items-center gap-5 lg:gap-8">
                 <div id="portraitSlot" aria-hidden="true"></div>
@@ -516,7 +544,7 @@
         </div>
 
         <!-- Bento Portfolio Grid -->
-        <div id="portfolioGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-start">
+        <div id="portfolioGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-start reveal">
             
             <!-- Item 1: 16:9 Саша & Илья -->
             <div data-category="16:9"
@@ -24898,55 +24926,54 @@ wraRpRJt4IWZQHeVcYb5
             videoEl.pause();
         }
 
-        // Drive both directions from the actual layout, including after filtering.
+        // Only switch animation states. Never chase the scrolling title with JS coordinates.
         (function initPortfolioPortrait() {
-            const photo = document.getElementById('portfolioPortrait');
+            const track = document.getElementById('portraitTrack');
             const slot = document.getElementById('portraitSlot');
             const light = document.getElementById('recLight');
             const brand = light.parentElement;
-            const color = document.getElementById('color');
+            const portfolio = document.getElementById('portfolio');
             const motion = matchMedia('(prefers-reduced-motion: reduce)');
-            const ease = value => {
-                const t = Math.max(0, Math.min(1, value));
-                return t * t * (3 - 2 * t);
-            };
-            let frame = 0;
-            function render() {
-                frame = 0;
+            let pinTop = 0;
+
+            function updateState() {
+                const rect = slot.getBoundingClientRect();
+                const height = window.innerHeight;
+                const wasDocked = track.dataset.state === 'header' || track.dataset.state === 'exit';
+                const dock = rect.top <= pinTop + (wasDocked ? 3 : 0);
+                let state = 'heading';
+                if (!motion.matches) {
+                    if (rect.top >= height) state = 'intro';
+                    else if (dock) {
+                        const threshold = height * .69 + (track.dataset.state === 'exit' ? 12 : 0);
+                        state = portfolio.getBoundingClientRect().bottom < threshold ? 'exit' : 'header';
+                    }
+                }
+                if (state === track.dataset.state) return;
+                track.dataset.state = state;
+                brand.classList.toggle('has-portrait', state === 'header');
+            }
+
+            function measure() {
                 const rect = slot.getBoundingClientRect();
                 const target = light.getBoundingClientRect();
-                const height = window.innerHeight;
-                const y = rect.top + rect.height / 2;
-                const headerY = target.top + target.height / 2;
-                const enter = motion.matches ? 1 : ease((height - rect.top) / (height * .32));
-                const colorTop = color.getBoundingClientRect().top;
-                // A short filtered grid can show the next section before the photo docks.
-                const leaveStart = Math.min(height * .86, colorTop - y + headerY);
-                const leave = motion.matches ? 0 : ease((leaveStart - colorTop) / Math.min(height * .33, leaveStart * .5));
-                const dock = motion.matches ? 0 : ease((headerY + rect.height - y) / rect.height);
-                const x = rect.left + rect.width / 2;
-                const targetX = target.left + target.width / 2 + 5;
-                const size = rect.width + (target.width * 3 - rect.width) * dock;
-                const centerX = x + (targetX - x) * dock - (x + rect.width) * (1 - enter) - 90 * leave;
-                const centerY = y + (headerY - y) * dock + 36 * (1 - enter) - 80 * leave;
-                const angle = -4 * (1 - dock) - 16 * (1 - enter) - 14 * leave;
-
-                brand.style.setProperty('--dock', dock * (1 - leave));
-                photo.style.opacity = enter * (1 - leave);
-                photo.style.transform = `translate3d(${centerX - 90}px, ${centerY - 90}px, 0) rotate(${angle}deg) scale(${size / 180})`;
-                photo.style.borderRadius = (10 + 40 * dock) + '%';
-                photo.firstElementChild.style.transform = `scale(${1 + .55 * dock})`;
+                // Pin as the top edge reaches the header, then move the center up by 72%.
+                pinTop = target.top + target.height / 2 + rect.height * .22;
+                const dx = target.left + target.width / 2 + 5 - rect.left - rect.width / 2;
+                track.style.setProperty('--pin-top', pinTop + 'px');
+                track.style.setProperty('--header-x', dx + 'px');
+                track.style.setProperty('--header-scale', target.width * 3 / rect.width);
+                updateState();
             }
-            function schedule() {
-                if (!frame) frame = requestAnimationFrame(render);
+            window.addEventListener('scroll', updateState, { passive: true });
+            window.addEventListener('resize', measure);
+            window.addEventListener('pageshow', measure);
+            motion.addEventListener('change', updateState);
+            if ('ResizeObserver' in window) {
+                const observer = new ResizeObserver(measure);
+                [portfolio, slot, light.closest('header')].forEach(el => observer.observe(el));
             }
-            window.addEventListener('scroll', schedule, { passive: true });
-            window.addEventListener('resize', schedule);
-            window.addEventListener('pageshow', schedule);
-            motion.addEventListener('change', schedule);
-            const portfolio = document.getElementById('portfolio');
-            if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(portfolio);
-            render();
+            measure();
         })();
 
         // Portfolio Filter Logic
