@@ -60,12 +60,25 @@
             transition: opacity .18s ease-out;
             pointer-events: none;
         }
-        #heroPoster.playing { opacity: 0; }
-        @media (prefers-reduced-motion: reduce) {
-            #heroPoster {
-            max-width: none;
-            background: center / cover no-repeat url('data:image/webp;base64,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'); transition: none; }
+        #heroMobile, #heroVideo.mobile-mode #heroPoster {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            transform: none;
+            object-fit: cover;
         }
+        .film-poster {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+            transition: opacity .18s ease-out;
+        }
+        #heroPoster.playing, .film-poster.playing { opacity: 0; }
+        @media (prefers-reduced-motion: reduce) { #heroPoster, .film-poster { transition: none; } }
 
         /* Subtle Film Grain Overlay (Kept strictly on background, under videos & images) */
         .film-grain {
@@ -483,11 +496,13 @@
     <section class="relative z-10 h-[100dvh] w-full flex items-center justify-center overflow-hidden">
         <!-- Background Showreel Video (Vimeo Background Mode) -->
         <div id="heroBgWrapper" class="absolute inset-0 bg-black overflow-hidden">
-            <!-- Адаптивный фоновый поток Vimeo без звука, до 1080p -->
+            <!-- On narrow portrait screens the silent 1080-high crop replaces the background iframe. -->
             <div id="heroVideo" class="absolute inset-0 pointer-events-none opacity-100 transition-transform duration-1000 overflow-hidden bg-black">
-                <iframe 
+                <video id="heroMobile" autoplay muted loop playsinline hidden
+                       disablepictureinpicture aria-hidden="true"></video>
+                <iframe
                     id="heroVimeoIframe" loading="eager" fetchpriority="high" title="Шоурил Шама Марданова"
-                    src="https://player.vimeo.com/video/1243034719?background=1&autoplay=1&loop=1&byline=0&title=0&muted=1&playsinline=1&autopause=0&max_quality=1080p&dnt=1"
+                    data-src="https://player.vimeo.com/video/1243034719?background=1&autoplay=1&loop=1&byline=0&title=0&muted=1&playsinline=1&autopause=0&max_quality=1080p&dnt=1"
                     class="absolute top-1/2 left-1/2 w-[177.78vh] min-w-full min-h-full h-[56.25vw] -translate-x-1/2 -translate-y-1/2 pointer-events-none border-0"
                     allow="autoplay; fullscreen; picture-in-picture" 
                     allowfullscreen>
@@ -602,6 +617,7 @@
                         allow="autoplay; fullscreen; picture-in-picture" 
                         loading="lazy">
                     </iframe>
+                    <img class="film-poster" src="./wedding-start.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
                 </div>
                 <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent pointer-events-none"></div>
                 <div class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 w-10 h-10 rounded-full bg-black/50 backdrop-blur border border-white/15 flex items-center justify-center text-white opacity-90 group-hover:scale-110 group-hover:bg-white group-hover:text-black transition-all pointer-events-none">
@@ -626,6 +642,7 @@
                         allow="autoplay; fullscreen; picture-in-picture" 
                         loading="lazy">
                     </iframe>
+                    <img class="film-poster" src="./codered-start.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
                 </div>
                 <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent pointer-events-none"></div>
                 <div class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 w-10 h-10 rounded-full bg-black/50 backdrop-blur border border-white/15 flex items-center justify-center text-white opacity-90 group-hover:scale-110 group-hover:bg-white group-hover:text-black transition-all pointer-events-none">
@@ -648,6 +665,7 @@
                         allow="autoplay; fullscreen; picture-in-picture" 
                         loading="lazy">
                     </iframe>
+                    <img class="film-poster" src="./lotte-start.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
                 </div>
                 <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent pointer-events-none"></div>
                 <div class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 w-10 h-10 rounded-full bg-black/50 backdrop-blur border border-white/15 flex items-center justify-center text-white opacity-90 group-hover:scale-110 group-hover:bg-white group-hover:text-black transition-all pointer-events-none">
@@ -670,6 +688,7 @@
                         allow="autoplay; fullscreen; picture-in-picture" 
                         loading="lazy">
                     </iframe>
+                    <img class="film-poster" src="./rex-start.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
                 </div>
                 <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent pointer-events-none"></div>
                 <div class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 w-10 h-10 rounded-full bg-black/50 backdrop-blur border border-white/15 flex items-center justify-center text-white opacity-90 group-hover:scale-110 group-hover:bg-white group-hover:text-black transition-all pointer-events-none">
@@ -842,14 +861,19 @@
     </div>
 
     <script>
-        // Keep the first frame visible if autoplay is blocked or the player is still buffering.
-        (function showReelWhenPlaying() {
-            const poster = document.getElementById('heroPoster');
-            const frame = document.getElementById('heroVimeoIframe');
-            const sdk = document.createElement('script');
-            sdk.src = 'https://player.vimeo.com/api/player.js';
-            sdk.async = true;
-            sdk.onload = () => {
+        // Share one SDK request and reveal each video only when that player starts.
+        let vimeoReady;
+        function startVimeo(frame, poster) {
+            frame.src = frame.dataset.src;
+            if (!vimeoReady) vimeoReady = new Promise((resolve, reject) => {
+                const sdk = document.createElement('script');
+                sdk.src = 'https://player.vimeo.com/api/player.js';
+                sdk.onload = resolve;
+                sdk.onerror = reject;
+                document.head.appendChild(sdk);
+            });
+            vimeoReady.then(() => {
+                if (!frame.hasAttribute('src')) return;
                 const player = new Vimeo.Player(frame);
                 let revealed = false;
                 function reveal() {
@@ -857,7 +881,9 @@
                     revealed = true;
                     player.off('playing', reveal);
                     player.off('timeupdate', onProgress);
-                    requestAnimationFrame(() => requestAnimationFrame(() => poster.classList.add('playing')));
+                    requestAnimationFrame(() => requestAnimationFrame(() => {
+                        if (frame.hasAttribute('src')) poster.classList.add('playing');
+                    }));
                 }
                 function onProgress(event) {
                     if (event.seconds > 0) reveal();
@@ -867,8 +893,45 @@
                 player.getCurrentTime().then(seconds => {
                     if (seconds > 0) reveal();
                 }).catch(() => {});
-            };
-            document.head.appendChild(sdk);
+            }).catch(() => { /* Keep the still if the player is unavailable. */ });
+        }
+
+        (function initHero() {
+            const container = document.getElementById('heroVideo');
+            const poster = document.getElementById('heroPoster');
+            const frame = document.getElementById('heroVimeoIframe');
+            const video = document.getElementById('heroMobile');
+            const portrait = matchMedia('(max-width: 767px) and (max-aspect-ratio: 4/5)');
+            let failed = false;
+            function selectSource() {
+                const mobile = portrait.matches && !failed;
+                poster.classList.remove('playing');
+                container.classList.toggle('mobile-mode', mobile);
+                frame.hidden = mobile;
+                video.hidden = !mobile;
+                if (mobile) {
+                    frame.removeAttribute('src');
+                    video.muted = true;
+                    video.src = './showreel-mobile.mp4';
+                    video.play().catch(() => { /* Autoplay may be disabled. */ });
+                } else {
+                    if (video.hasAttribute('src')) {
+                        video.removeAttribute('src');
+                        video.load();
+                    }
+                    startVimeo(frame, poster);
+                }
+            }
+            video.addEventListener('playing', () => {
+                if (!video.hidden) poster.classList.add('playing');
+            });
+            video.addEventListener('error', () => {
+                if (video.hidden || failed) return;
+                failed = true;
+                selectSource();
+            });
+            portrait.addEventListener('change', selectSource);
+            selectSource();
         })();
 
         // Safely initialize Lucide icons
@@ -884,7 +947,7 @@
         (function loadPortfolioPreviews() {
             const previews = document.querySelectorAll('#portfolioGrid iframe[data-src]');
             const load = frame => {
-                frame.src = frame.dataset.src;
+                startVimeo(frame, frame.nextElementSibling);
                 frame.removeAttribute('data-src');
             };
             if (!('IntersectionObserver' in window)) {
