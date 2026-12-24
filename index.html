@@ -198,6 +198,45 @@
                 transparent 40px
             );
         }
+        /* The portrait travels between the portfolio heading and the REC light. */
+        #portfolio.reveal { transform: none; }
+        #portraitSlot {
+            flex: none;
+            width: clamp(90px, 26vw, 118px);
+            aspect-ratio: 1;
+        }
+        #portfolioPortrait {
+            position: fixed;
+            inset: 0 auto auto 0;
+            z-index: 51;
+            width: 180px;
+            height: 180px;
+            pointer-events: none;
+            overflow: hidden;
+            background: #171717;
+            border: 1px solid #ffffff47;
+            box-shadow: 0 12px 36px #0006;
+            opacity: 0;
+            transform-origin: center;
+        }
+        #portfolioPortrait img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            transform-origin: center top;
+        }
+        #brandName { transform: translateX(calc(21px * var(--dock, 0))); }
+        #recLight { opacity: calc(1 - var(--dock, 0)); }
+        @media (max-width: 359px) {
+            #brandName > span { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #portfolioPortrait { z-index: 49; }
+        }
+        @media (min-width: 640px) {
+            #portraitSlot { width: clamp(104px, 13vw, 168px); }
+        }
         /* Street · 00:17:06 at 25 fps */
         #compareContainer {
             --split: 50%;
@@ -212,8 +251,11 @@
             box-shadow: 0 18px 40px rgb(0 0 0 / 28%);
             user-select: none;
             -webkit-user-select: none;
+            touch-action: pan-y pinch-zoom;
+            cursor: ew-resize;
+            -webkit-tap-highlight-color: transparent;
         }
-        #compareContainer:focus-within { outline: 2px solid white; outline-offset: 4px; }
+        #compareContainer:has(:focus-visible) { outline: 2px solid white; outline-offset: 4px; }
         #compareContainer img, #beforeLayer {
             position: absolute;
             inset: 0;
@@ -251,36 +293,41 @@
             box-shadow: 0 0 8px #0005;
             pointer-events: none;
         }
-        #sliderLine svg {
+        #gradeGrip {
             position: absolute;
-            left: 50%;
             top: 77%;
+            left: clamp(var(--grip) / 2, var(--split), 100% - var(--grip) / 2);
             transform: translate(-50%, -50%);
+            width: 68px;
+            height: 68px;
+            display: grid;
+            place-items: center;
+            touch-action: none;
+        }
+        #gradeGrip svg {
+            pointer-events: none;
             width: var(--grip);
             height: var(--grip);
             background: white;
             border-radius: 50%;
             box-shadow: 0 2px 14px #0005;
+            transition: transform .12s;
         }
+        #compareContainer.dragging #gradeGrip svg { transform: scale(1.07); }
         #gradeRange {
-            appearance: none;
-            -webkit-appearance: none;
             position: absolute;
-            top: 0;
-            left: -22px;
-            width: calc(100% + 44px);
+            inset: 0;
+            width: 100%;
             height: 100%;
             margin: 0;
-            padding: 0;
-            border: 0;
             opacity: 0;
-            cursor: ew-resize;
-            touch-action: pan-y;
+            pointer-events: none;
         }
-        #gradeRange::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 44px; }
-        #gradeRange::-moz-range-thumb { width: 44px; height: 44px; border: 0; }
+        @media (pointer: coarse), (max-width: 639px) {
+            #compareContainer { --grip: 48px; }
+        }
         @media (max-width: 639px) {
-            #compareContainer { aspect-ratio: 4 / 3; --grip: 38px; }
+            #compareContainer { aspect-ratio: 4 / 3; }
             #compareContainer .grade-label { padding: 5px 8px; }
         }
 
@@ -327,17 +374,20 @@
         <span class="text-[8px] font-mono text-white/35 tracking-widest pr-0.5">OUT</span>
     </div>
 
+    <div id="portfolioPortrait" aria-hidden="true">
+        <img src="./sham-mardanov.jpg" alt="" width="853" height="894" decoding="async">
+    </div>
     <header class="fixed top-3 sm:top-4 inset-x-0 z-50 px-3 sm:px-8 pointer-events-none">
         <div class="max-w-7xl mx-auto flex flex-col items-center gap-2">
             <div class="w-full glass-pill rounded-full px-3.5 py-2 sm:px-6 sm:py-3 grid grid-cols-2 lg:grid-cols-3 items-center pointer-events-auto shadow-2xl">
                 
                 <!-- Left: Name & REC -->
                 <a href="#" class="flex items-center gap-2 sm:gap-2.5 justify-self-start group">
-                    <div class="relative flex items-center justify-center w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0">
+                    <div id="recLight" class="relative flex items-center justify-center w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0">
                         <span class="absolute w-2 h-2 rounded-full bg-red-500 animate-ping opacity-75"></span>
                         <span class="relative w-2 h-2 rounded-full bg-red-500"></span>
                     </div>
-                    <span class="font-medium tracking-tight text-[11px] sm:text-sm text-white uppercase flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
+                    <span id="brandName" class="font-medium tracking-tight text-[11px] sm:text-sm text-white uppercase flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
                         Шам Марданов
                         <span class="font-mono text-[9px] sm:text-[10px] text-white/60 border border-white/15 bg-white/5 px-1 sm:px-1.5 py-0.5 rounded">REC</span>
                     </span>
@@ -441,11 +491,14 @@
         </div>
     </section>
 
-    <section id="portfolio" class="relative z-10 py-16 sm:py-32 px-4 sm:px-8 max-w-7xl mx-auto reveal">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-8 sm:mb-12">
-            <div>
-                <span class="text-[11px] font-mono uppercase tracking-[0.2em] text-white/40 block mb-2">01 / Работы</span>
-                <h2 class="text-3xl sm:text-4xl font-light tracking-tight text-white">Портфолио</h2>
+    <section id="portfolio" class="relative z-10 pt-20 pb-16 sm:py-32 px-4 sm:px-8 max-w-7xl mx-auto reveal">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5 mb-8 sm:mb-12">
+            <div class="flex items-center gap-5 lg:gap-8">
+                <div id="portraitSlot" aria-hidden="true"></div>
+                <div>
+                    <span class="text-[11px] font-mono uppercase tracking-[0.2em] text-white/40 block mb-2">01 / Работы</span>
+                    <h2 class="text-3xl sm:text-4xl font-light tracking-tight text-white">Портфолио</h2>
+                </div>
             </div>
 
             <!-- Format Filter Buttons -->
@@ -24601,12 +24654,13 @@ wraRpRJt4IWZQHeVcYb5
             <div id="beforeLayer" aria-hidden="true"></div>
             <span class="grade-label" id="logLabel" aria-hidden="true">S-LOG3</span>
             <span class="grade-label" id="finalLabel" aria-hidden="true">ФИНАЛ · DAVINCI</span>
-            <div id="sliderLine" aria-hidden="true">
+            <div id="sliderLine" aria-hidden="true"></div>
+            <div id="gradeGrip" aria-hidden="true">
                 <svg viewBox="0 0 42 42" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M16 16l-5 5 5 5m10-10 5 5-5 5m-15-5h20"/>
                 </svg>
             </div>
-            <input id="gradeRange" type="range" min="0" max="100" step="1" value="50"
+            <input id="gradeRange" type="range" min="0" max="100" step="0.1" value="50"
                    aria-label="Доля левой части кадра" aria-describedby="gradeHint">
         </div>
     </section>
@@ -24844,6 +24898,57 @@ wraRpRJt4IWZQHeVcYb5
             videoEl.pause();
         }
 
+        // Drive both directions from the actual layout, including after filtering.
+        (function initPortfolioPortrait() {
+            const photo = document.getElementById('portfolioPortrait');
+            const slot = document.getElementById('portraitSlot');
+            const light = document.getElementById('recLight');
+            const brand = light.parentElement;
+            const color = document.getElementById('color');
+            const motion = matchMedia('(prefers-reduced-motion: reduce)');
+            const ease = value => {
+                const t = Math.max(0, Math.min(1, value));
+                return t * t * (3 - 2 * t);
+            };
+            let frame = 0;
+            function render() {
+                frame = 0;
+                const rect = slot.getBoundingClientRect();
+                const target = light.getBoundingClientRect();
+                const height = window.innerHeight;
+                const y = rect.top + rect.height / 2;
+                const headerY = target.top + target.height / 2;
+                const enter = motion.matches ? 1 : ease((height - rect.top) / (height * .32));
+                const colorTop = color.getBoundingClientRect().top;
+                // A short filtered grid can show the next section before the photo docks.
+                const leaveStart = Math.min(height * .86, colorTop - y + headerY);
+                const leave = motion.matches ? 0 : ease((leaveStart - colorTop) / Math.min(height * .33, leaveStart * .5));
+                const dock = motion.matches ? 0 : ease((headerY + rect.height - y) / rect.height);
+                const x = rect.left + rect.width / 2;
+                const targetX = target.left + target.width / 2 + 5;
+                const size = rect.width + (target.width * 3 - rect.width) * dock;
+                const centerX = x + (targetX - x) * dock - (x + rect.width) * (1 - enter) - 90 * leave;
+                const centerY = y + (headerY - y) * dock + 36 * (1 - enter) - 80 * leave;
+                const angle = -4 * (1 - dock) - 16 * (1 - enter) - 14 * leave;
+
+                brand.style.setProperty('--dock', dock * (1 - leave));
+                photo.style.opacity = enter * (1 - leave);
+                photo.style.transform = `translate3d(${centerX - 90}px, ${centerY - 90}px, 0) rotate(${angle}deg) scale(${size / 180})`;
+                photo.style.borderRadius = (10 + 40 * dock) + '%';
+                photo.firstElementChild.style.transform = `scale(${1 + .55 * dock})`;
+            }
+            function schedule() {
+                if (!frame) frame = requestAnimationFrame(render);
+            }
+            window.addEventListener('scroll', schedule, { passive: true });
+            window.addEventListener('resize', schedule);
+            window.addEventListener('pageshow', schedule);
+            motion.addEventListener('change', schedule);
+            const portfolio = document.getElementById('portfolio');
+            if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(portfolio);
+            render();
+        })();
+
         // Portfolio Filter Logic
         function filterPortfolio(category) {
             const items = document.querySelectorAll('.portfolio-item');
@@ -24963,10 +25068,65 @@ wraRpRJt4IWZQHeVcYb5
                 box.style.setProperty('--split', percent + '%');
                 left.style.opacity = x >= left.offsetLeft + left.offsetWidth + 6 ? '1' : '0';
                 right.style.opacity = x <= right.offsetLeft - 6 ? '1' : '0';
+                const rounded = Math.round(percent);
                 range.setAttribute('aria-valuetext',
-                    'Левая часть ' + percent + '%, финальный цвет ' + (100 - percent) + '%');
+                    'Левая часть ' + rounded + '%, финальный цвет ' + (100 - rounded) + '%');
             }
 
+            const grip = document.getElementById('gradeGrip');
+            let drag = null;
+            function moveSplit(clientX) {
+                const x = clientX - drag.bounds.left - drag.offset;
+                range.valueAsNumber = Math.max(0, Math.min(100, 100 * x / drag.bounds.width));
+                update();
+            }
+
+            box.addEventListener('pointerdown', event => {
+                if (drag || !event.isPrimary || event.button !== 0) return;
+                const bounds = box.getBoundingClientRect();
+                const delta = event.clientX - bounds.left - bounds.width * range.valueAsNumber / 100;
+                const grabbed = grip.contains(event.target) || Math.abs(delta) <= 16;
+                drag = {
+                    id: event.pointerId, bounds, x: event.clientX, y: event.clientY,
+                    offset: grabbed ? delta : 0, active: grip.contains(event.target)
+                };
+                box.setPointerCapture(event.pointerId);
+                if (drag.active) box.classList.add('dragging');
+                if (event.pointerType === 'mouse') {
+                    event.preventDefault();
+                    range.focus({ preventScroll: true });
+                    moveSplit(event.clientX);
+                }
+            });
+            box.addEventListener('pointermove', event => {
+                if (event.pointerId !== drag?.id) return;
+                if (!drag.active) {
+                    const dx = Math.abs(event.clientX - drag.x);
+                    if (dx < 4 || dx < Math.abs(event.clientY - drag.y)) return;
+                    drag.active = true;
+                    box.classList.add('dragging');
+                }
+                moveSplit(event.clientX);
+            });
+            function finishDrag(event) {
+                if (event.pointerId !== drag?.id) return;
+                if (event.type === 'pointerup' &&
+                    (drag.active || Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6)) {
+                    moveSplit(event.clientX);
+                }
+                drag = null;
+                box.classList.remove('dragging');
+            }
+            box.addEventListener('pointerup', finishDrag);
+            box.addEventListener('pointercancel', finishDrag);
+            box.addEventListener('lostpointercapture', finishDrag);
+            range.addEventListener('keydown', event => {
+                const direction = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
+                if (!direction) return;
+                event.preventDefault();
+                range.valueAsNumber += direction * (event.shiftKey ? 10 : 1);
+                update();
+            });
             range.addEventListener('input', update);
             window.addEventListener('pageshow', update);
             if ('ResizeObserver' in window) {
